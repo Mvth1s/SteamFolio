@@ -1,5 +1,20 @@
 const STEAM_API_BASE_URL = 'https://api.steampowered.com'
 
+// Seules les adresses utilisées par src/services/steamApi.ts : la clé du site ne doit servir à rien d'autre.
+const ALLOWED_ENDPOINTS = new Set([
+  'ISteamUser/GetPlayerSummaries/v2',
+  'ISteamUser/GetFriendList/v1',
+  'IPlayerService/GetSteamLevel/v1',
+  'IPlayerService/GetOwnedGames/v1',
+  'IPlayerService/GetRecentlyPlayedGames/v1',
+  'IPlayerService/GetBadges/v1',
+  'IWishlistService/GetWishlist/v1',
+  'ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2',
+  'ISteamUserStats/GetPlayerAchievements/v1',
+  'IEconomy/GetAssetClassInfo/v1',
+  'IInventoryService/GetItemDefs/v1',
+])
+
 function getFallbackEndpointFromRawUrl(req) {
   if (typeof req.url !== 'string' || !req.url.includes('?')) {
     return undefined
@@ -61,7 +76,7 @@ export default async function handler(req, res) {
   }
 
   const normalizedEndpoint = resolvedEndpoint.replace(/\/+/g, '/').replace(/^\/|\/$/g, '')
-  if (!/^[A-Za-z0-9/.]+$/.test(normalizedEndpoint)) {
+  if (!ALLOWED_ENDPOINTS.has(normalizedEndpoint)) {
     return res.status(400).json({ error: 'Invalid endpoint query parameter' })
   }
   const targetUrl = `${STEAM_API_BASE_URL}/${normalizedEndpoint}?${queryParams.toString()}`

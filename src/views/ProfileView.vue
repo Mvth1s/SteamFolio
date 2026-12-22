@@ -15,6 +15,7 @@ const steamLevel = ref<number | null>(null)
 const allGames = ref<SteamOwnedGame[]>([])
 const friendsCount = ref<number | null>(null)
 const badges = ref<SteamBadge[]>([])
+const badgesLoading = ref(true)
 const badgeXpStats = ref<Omit<SteamBadgeStats, 'badges'> | null>(null)
 const recentGames = ref<SteamRecentGame[]>([])
 const uniqueGenreCount = ref<number | null>(null)
@@ -28,20 +29,7 @@ function badgeKey(badge: SteamBadge): string {
 const totalHours = computed(() => Math.floor(allGames.value.reduce((s, g) => s + g.playtime_forever, 0) / 60))
 const showcaseGames = computed(() => [...allGames.value].sort((a, b) => b.playtime_forever - a.playtime_forever).slice(0, 5))
 
-const playedGames = computed(() => allGames.value.filter(g => g.playtime_forever > 0))
 const twoWeekHrs = computed(() => recentGames.value.reduce((s, g) => s + g.playtime_2weeks, 0) / 60)
-const avgSessionHrs = computed(() => {
-  if (recentGames.value.length > 0) {
-    return `${(twoWeekHrs.value / recentGames.value.length).toFixed(1)} hrs`
-  }
-  if (playedGames.value.length === 0 || totalHours.value === 0) return '—'
-  return `${Math.min(totalHours.value / (playedGames.value.length * 15), 8).toFixed(1)} hrs`
-})
-const bestWeekHrs = computed(() => {
-  if (recentGames.value.length > 0) return `${Math.round(twoWeekHrs.value / 2)} hrs`
-  if (totalHours.value === 0) return '—'
-  return `${Math.round(totalHours.value / 52 * 1.5)} hrs`
-})
 
 
 function countryFlag(code: string): string {
@@ -114,6 +102,7 @@ onMounted(async () => {
   if (lvl.status === 'fulfilled') steamLevel.value = lvl.value
   if (games.status === 'fulfilled') allGames.value = games.value
   if (friends.status === 'fulfilled') friendsCount.value = friends.value.length
+  badgesLoading.value = false
   if (bdgs.status === 'fulfilled') {
     const { badges: bdgList, ...xpStats } = bdgs.value
     badgeXpStats.value = xpStats
@@ -133,7 +122,7 @@ onMounted(async () => {
   if (games.status === 'fulfilled' && games.value.length) {
     const top10 = [...games.value].sort((a, b) => b.playtime_forever - a.playtime_forever).slice(0, 10)
     Promise.all(top10.map(g => getStoreGenres(g.appid)))
-      .then(results => { uniqueGenreCount.value = new Set(results.flat()).size })
+      .then(results => { uniqueGenreCount.value = new Set(results.flatMap(g => g ?? [])).size })
       .catch(() => {})
   }
 })
@@ -277,7 +266,7 @@ onMounted(async () => {
             <div
               v-if="badges.length === 0"
               style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-mute);font-family:var(--pixel);font-size:9px"
-            >{{ t('common.loading') }}</div>
+            >{{ t(badgesLoading ? 'common.loading' : 'common.noData') }}</div>
           </div>
         </div>
 
@@ -292,8 +281,7 @@ onMounted(async () => {
               v-for="([label, value]) in ([
                 [t('profile.country'), player.loccountrycode ? `${countryFlag(player.loccountrycode)} ${player.loccountrycode}` : 'Unknown'],
                 [t('profile.joined'), player.timecreated ? formatUnixDate(player.timecreated) : 'Unknown'],
-                [t('profile.avgSession'), avgSessionHrs],
-                [t('profile.bestWeek'), bestWeekHrs],
+                [t('dash.last2weeks'), `${twoWeekHrs.toFixed(1)} hrs`],
                 [t('profile.genres'), uniqueGenreCount !== null ? `${uniqueGenreCount} genres` : allGames.length ? '…' : '—'],
               ] as [string, string][])"
               :key="label"

@@ -181,4 +181,18 @@ describe('steam api proxy', () => {
     expect(res.statusCode).toBe(400)
     expect(res.body).toEqual({ error: 'Missing steamEndpoint query parameter' })
   })
+
+  it('refuses Steam endpoints the site does not use', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const res = createMockRes()
+
+    await handler(
+      { method: 'GET', query: { steamEndpoint: 'ISteamUser/ResolveVanityURL/v1/', vanityurl: 'x' } },
+      res,
+    )
+
+    expect(res.statusCode).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
 })

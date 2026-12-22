@@ -1,5 +1,9 @@
 const STORE_API_URL = 'https://store.steampowered.com/api/appdetails'
 
+// shortcut: cache en mémoire, vidé au redémarrage et au-delà de 5000 jeux ; passer à une base si le trafic augmente.
+const cache = new Map()
+const DAY_MS = 24 * 60 * 60 * 1000
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET')
@@ -21,9 +25,17 @@ export default async function handler(req, res) {
   if (rawL) parts.push(`l=${rawL}`)
   const targetUrl = `${STORE_API_URL}?${parts.join('&')}`
 
+  const cached = cache.get(targetUrl)
+  if (cached && Date.now() - cached.at < DAY_MS) return res.status(200).json(cached.data)
+
   try {
     const response = await fetch(targetUrl)
     const data = await response.json()
+    if (response.ok) {
+      if (cache.size >= 5000) cache.clear()
+      cache.set(targetUrl, { at: Date.now(), data })
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400')
+    }
     return res.status(response.status).json(data)
   } catch (error) {
     console.error('Store API proxy error:', error)

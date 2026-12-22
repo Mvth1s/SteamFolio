@@ -49,14 +49,17 @@ async function loadAchievements(appId: number) {
   rarities.value = {}
   achievements.value = []
   try {
-    achievements.value = await getPlayerAchievements(appId)
+    const loaded = await getPlayerAchievements(appId)
+    if (selectedGameId.value !== appId) return
+    achievements.value = loaded
   } catch (err) {
+    if (selectedGameId.value !== appId) return
     error.value = err instanceof Error ? err.message : 'Unable to load achievements.'
   } finally {
-    loadingAch.value = false
+    if (selectedGameId.value === appId) loadingAch.value = false
   }
   // Load rarities in background — non-blocking, enriches display when ready
-  getAchievementRarities(appId).then(r => { rarities.value = r }).catch(() => {})
+  getAchievementRarities(appId).then(r => { if (selectedGameId.value === appId) rarities.value = r }).catch(() => {})
 }
 
 onMounted(async () => {
@@ -137,11 +140,7 @@ function formatUnlockDate(ts: number): string {
           <div class="stat-label">{{ t('ach.globalRate') }}</div>
           <div class="stat-value">{{ completion }}<span class="unit">%</span></div>
           <div class="stat-foot">
-            <template v-if="completion > 0">
-              <span class="delta">▲ +{{ (completion * 0.07).toFixed(1) }}%</span>
-              <span class="muted">{{ t('dash.thisMonth').toLowerCase() }}</span>
-            </template>
-            <span v-else class="muted">{{ t('ach.thisGame') }}</span>
+            <span class="muted">{{ t('ach.thisGame') }}</span>
           </div>
         </div>
       </div>

@@ -57,7 +57,7 @@ watch(() => route.hash, scrollToHash)
             Le site affiche uniquement le profil Steam public de l'éditeur : profil, niveau, bibliothèque et temps de
             jeu, succès, liste de souhaits, ainsi que la liste de ses amis Steam (pseudonyme, avatar, statut en ligne)
             telle que Steam la rend publique. Ces données sont lues en direct auprès de Steam par une fonction serveur,
-            à chaque visite ; elles ne sont stockées dans aucune base de données.
+            à chaque visite (seuls les genres des jeux sont gardés en mémoire, 24 h au plus) ; elles ne sont stockées dans aucune base de données.
           </dd>
           <dt>Données des visiteurs</dt>
           <dd>

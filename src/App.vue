@@ -152,7 +152,7 @@ function triggerKonami() {
     </Teleport>
 
     <!-- Main app shell -->
-    <div v-if="!booting" class="app" :class="{ collapsed: sidebarCollapsed }">
+    <div class="app" :class="{ collapsed: sidebarCollapsed }">
       <Sidebar :collapsed="sidebarCollapsed" @toggle="sidebarCollapsed = !sidebarCollapsed" />
       <main class="main">
         <Topbar @search="openPalette" />

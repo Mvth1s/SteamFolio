@@ -12,7 +12,7 @@ defineOptions({ name: 'SearchPalette' })
 
 const router = useRouter()
 const { t } = useI18n()
-const { click, hover } = useSound()
+const { click } = useSound()
 
 const q = ref('')
 const sel = ref(0)
@@ -89,16 +89,6 @@ function pick(r: Result | undefined) {
             :placeholder="t('search.placeholder')"
           />
           <span style="font-family:var(--pixel);font-size:7px;color:var(--text-mute);padding:2px 5px;border:1px solid var(--line-soft);">ESC</span>
-        </div>
-
-        <div v-if="!q.trim()" class="sf-palette-sub">
-          {{ t('search.suggestions') }}:
-          <button
-            v-for="tag in ['RPG', 'Action', 'Indie', 'Strategy']"
-            :key="tag"
-            class="sf-pill"
-            @click="q = tag; hover()"
-          >{{ tag }}</button>
         </div>
 
         <div class="sf-palette-list">

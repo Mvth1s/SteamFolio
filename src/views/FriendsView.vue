@@ -14,37 +14,37 @@ const loading = ref(true)
 const error = ref('')
 const filter = ref<'all' | 'online' | 'offline'>('all')
 
-function statusKind(state: number): 'online' | 'in-game' | 'away' | 'offline' {
-  if (state === 1) return 'online'
-  if (state === 3 || state === 4) return 'away'
-  if (state === 6) return 'in-game'
-  return 'offline'
+function statusKind({ personastate, gameid }: SteamPlayer): 'online' | 'in-game' | 'away' | 'offline' {
+  if (gameid) return 'in-game'
+  if (personastate === 0) return 'offline'
+  if (personastate === 3 || personastate === 4) return 'away'
+  return 'online'
 }
 
 const sorted = computed(() => [...friends.value].sort((a, b) => {
   const order = { 'in-game': 0, online: 1, away: 2, offline: 3 }
-  return (order[statusKind(a.personastate)] ?? 3) - (order[statusKind(b.personastate)] ?? 3)
+  return (order[statusKind(a)] ?? 3) - (order[statusKind(b)] ?? 3)
 }))
 
 const visible = computed(() => {
   if (filter.value === 'all') return sorted.value
-  if (filter.value === 'online') return sorted.value.filter(f => statusKind(f.personastate) !== 'offline')
-  return sorted.value.filter(f => statusKind(f.personastate) === 'offline')
+  if (filter.value === 'online') return sorted.value.filter(f => statusKind(f) !== 'offline')
+  return sorted.value.filter(f => statusKind(f) === 'offline')
 })
 
-const onlineCount = computed(() => friends.value.filter(f => statusKind(f.personastate) !== 'offline').length)
-const offlineCount = computed(() => friends.value.filter(f => statusKind(f.personastate) === 'offline').length)
+const onlineCount = computed(() => friends.value.filter(f => statusKind(f) !== 'offline').length)
+const offlineCount = computed(() => friends.value.filter(f => statusKind(f) === 'offline').length)
 
-function dotStyle(state: number): string {
-  const k = statusKind(state)
+function dotStyle(friend: SteamPlayer): string {
+  const k = statusKind(friend)
   if (k === 'in-game') return 'background:var(--accent)'
   if (k === 'online') return 'background:var(--good)'
   if (k === 'away') return 'background:var(--xp)'
   return 'background:var(--text-mute)'
 }
 
-function statusColor(state: number): string {
-  const k = statusKind(state)
+function statusColor(friend: SteamPlayer): string {
+  const k = statusKind(friend)
   if (k === 'in-game') return 'var(--accent)'
   if (k === 'online') return 'var(--good)'
   if (k === 'away') return 'var(--xp)'
@@ -117,14 +117,14 @@ onMounted(async () => {
           />
           <span
             class="dot"
-            :style="`position:absolute;right:-2px;bottom:-2px;${dotStyle(friend.personastate)}`"
+            :style="`position:absolute;right:-2px;bottom:-2px;${dotStyle(friend)}`"
           />
         </div>
         <div style="min-width:0">
           <div class="fname">{{ friend.personaname }}</div>
-          <div class="fstat" :style="{ color: statusColor(friend.personastate) }">
-            <span class="dot" :style="dotStyle(friend.personastate)" />
-            <span>{{ getStatusLabel(friend.personastate) }}</span>
+          <div class="fstat" :style="{ color: statusColor(friend) }">
+            <span class="dot" :style="dotStyle(friend)" />
+            <span>{{ friend.gameid ? t('common.inGame') : getStatusLabel(friend.personastate) }}</span>
           </div>
         </div>
       </div>

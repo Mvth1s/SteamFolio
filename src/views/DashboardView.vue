@@ -21,6 +21,7 @@ const realGenreMap = ref<Map<string, { hours: number; topGame: string }> | null>
 
 interface RarestAch { name: string; game: string; pct: number }
 const rarestAch = ref<RarestAch | null>(null)
+const rarestLoading = ref(true)
 
 onMounted(async () => {
   const [g, f, r, b] = await Promise.allSettled([
@@ -53,13 +54,15 @@ onMounted(async () => {
         return best
       }, null)
       if (winner) rarestAch.value = winner
-    }).catch(() => {})
+    }).catch(() => {}).finally(() => { rarestLoading.value = false })
+  } else {
+    rarestLoading.value = false
   }
 
   // Background: fetch genres for top 15 played games via server-side proxy
   if (g.status === 'fulfilled' && g.value.length > 0) {
     const top15 = [...g.value].sort((a, b) => b.playtime_forever - a.playtime_forever).slice(0, 15)
-    Promise.all(top15.map(async game => ({ game, genres: await getStoreGenres(game.appid) }))).then(results => {
+    Promise.all(top15.map(async game => ({ game, genres: (await getStoreGenres(game.appid)) ?? [] }))).then(results => {
       const map = new Map<string, { hours: number; topGame: string; topHrs: number }>()
       for (const { game, genres } of results) {
         const hrs = Math.floor(game.playtime_forever / 60)
@@ -327,7 +330,7 @@ function formatHMS(s: number) { const h = Math.floor(s / 3600), m = Math.floor((
           <span class="sub">{{ t('dash.last2weeks') }}</span>
         </div>
         <div v-if="!recentBars.length" style="padding:20px;color:var(--text-mute);text-align:center;font-family:var(--pixel);font-size:9px">
-          {{ t('common.loading') }}
+          {{ t(loading ? 'common.loading' : 'common.noData') }}
         </div>
         <div v-else class="bars">
           <div v-for="b in recentBars" :key="b.name" class="bar-col">
@@ -474,7 +477,7 @@ function formatHMS(s: number) { const h = Math.floor(s / 3600), m = Math.floor((
                 · {{ rarestAch.pct.toFixed(1) }}%
               </div>
             </template>
-            <div v-else class="rtitle" style="margin-top:8px;color:var(--text-mute);font-size:9px">{{ t('common.loading') }}</div>
+            <div v-else class="rtitle" style="margin-top:8px;color:var(--text-mute);font-size:9px">{{ t(rarestLoading ? 'common.loading' : 'common.noData') }}</div>
           </div>
         </div>
       </div>
