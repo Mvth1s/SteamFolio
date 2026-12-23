@@ -1,3 +1,10 @@
+## [1.5.3](https://github.com/Mvth1s/SteamFolio/compare/v1.5.2...v1.5.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* fiabilise les données affichées et l'accès à l'API Steam ([#33](https://github.com/Mvth1s/SteamFolio/issues/33)) ([39a9b6a](https://github.com/Mvth1s/SteamFolio/commit/39a9b6a9f57eb87c10f29c45e2a5a41cdb565b6e)), closes [#27](https://github.com/Mvth1s/SteamFolio/issues/27) [#28](https://github.com/Mvth1s/SteamFolio/issues/28) [#29](https://github.com/Mvth1s/SteamFolio/issues/29) [#30](https://github.com/Mvth1s/SteamFolio/issues/30) [#31](https://github.com/Mvth1s/SteamFolio/issues/31) [#32](https://github.com/Mvth1s/SteamFolio/issues/32)
+
 ## [1.5.2](https://github.com/Mvth1s/SteamFolio/compare/v1.5.1...v1.5.2) (2026-10-29)
 
 
