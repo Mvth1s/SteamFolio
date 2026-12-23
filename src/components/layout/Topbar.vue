@@ -7,13 +7,14 @@ import { useTheme, SF_THEMES } from '@/composables/useTheme'
 import { useI18n } from '@/composables/useI18n'
 import { useSound } from '@/composables/useSound'
 import { useCookieConsent } from '@/composables/useCookieConsent'
+import { STATUS_COLORS } from '@/utils/steamFormatters'
 import type { ThemeKey } from '@/types/design'
 
 defineOptions({ name: 'TopBar' })
 const emit = defineEmits<{ search: [] }>()
 
 const route = useRoute()
-const { player } = usePlayerSummary()
+const { player, status } = usePlayerSummary()
 const { themeKey, setTheme } = useTheme()
 const { t, lang, setLang } = useI18n()
 const { click, open, muted, setMuted, setTheme: setSoundTheme } = useSound()
@@ -136,9 +137,9 @@ function toggleLang() {
       <div v-else style="width:32px;height:32px;background:var(--bg-panel);flex-shrink:0" />
       <div>
         <div class="uname">{{ player?.personaname ?? '…' }}</div>
-        <div class="ustat">
+        <div v-if="status" class="ustat" :style="{ color: STATUS_COLORS[status] }">
           <span class="dot" />
-          <span>{{ t('common.online') }}</span>
+          <span>{{ t(`common.${status}`) }}</span>
         </div>
       </div>
     </div>

@@ -2,54 +2,33 @@
 import { computed, onMounted, ref } from 'vue'
 import { getFriends, getFriendsSummary } from '@/services/steamApi'
 import type { SteamPlayer } from '@/types/steam'
-import { getStatusLabel } from '@/utils/steamFormatters'
+import { getStatusKind, STATUS_COLORS } from '@/utils/steamFormatters'
 import { useI18n } from '@/composables/useI18n'
 import { useSound } from '@/composables/useSound'
+import { usePlayerSummary } from '@/composables/usePlayerSummary'
 
 const { t } = useI18n()
 const { click } = useSound()
+const { player } = usePlayerSummary()
 
 const friends = ref<SteamPlayer[]>([])
 const loading = ref(true)
 const error = ref('')
 const filter = ref<'all' | 'online' | 'offline'>('all')
 
-function statusKind({ personastate, gameid }: SteamPlayer): 'online' | 'in-game' | 'away' | 'offline' {
-  if (gameid) return 'in-game'
-  if (personastate === 0) return 'offline'
-  if (personastate === 3 || personastate === 4) return 'away'
-  return 'online'
-}
-
 const sorted = computed(() => [...friends.value].sort((a, b) => {
-  const order = { 'in-game': 0, online: 1, away: 2, offline: 3 }
-  return (order[statusKind(a)] ?? 3) - (order[statusKind(b)] ?? 3)
+  const order = { inGame: 0, online: 1, away: 2, offline: 3 }
+  return order[getStatusKind(a)] - order[getStatusKind(b)]
 }))
 
 const visible = computed(() => {
   if (filter.value === 'all') return sorted.value
-  if (filter.value === 'online') return sorted.value.filter(f => statusKind(f) !== 'offline')
-  return sorted.value.filter(f => statusKind(f) === 'offline')
+  if (filter.value === 'online') return sorted.value.filter(f => getStatusKind(f) !== 'offline')
+  return sorted.value.filter(f => getStatusKind(f) === 'offline')
 })
 
-const onlineCount = computed(() => friends.value.filter(f => statusKind(f) !== 'offline').length)
-const offlineCount = computed(() => friends.value.filter(f => statusKind(f) === 'offline').length)
-
-function dotStyle(friend: SteamPlayer): string {
-  const k = statusKind(friend)
-  if (k === 'in-game') return 'background:var(--accent)'
-  if (k === 'online') return 'background:var(--good)'
-  if (k === 'away') return 'background:var(--xp)'
-  return 'background:var(--text-mute)'
-}
-
-function statusColor(friend: SteamPlayer): string {
-  const k = statusKind(friend)
-  if (k === 'in-game') return 'var(--accent)'
-  if (k === 'online') return 'var(--good)'
-  if (k === 'away') return 'var(--xp)'
-  return 'var(--text-mute)'
-}
+const onlineCount = computed(() => friends.value.filter(f => getStatusKind(f) !== 'offline').length)
+const offlineCount = computed(() => friends.value.filter(f => getStatusKind(f) === 'offline').length)
 
 onMounted(async () => {
   try {
@@ -86,9 +65,13 @@ onMounted(async () => {
         @click="filter = key as typeof filter; click()"
       >{{ label }}</button>
       <div style="flex:1" />
-      <button class="chip" style="color:var(--accent);border-color:var(--accent-dim)" @click="click()">
-        {{ t('friends.addFriend') }}
-      </button>
+      <a
+        v-if="player"
+        class="chip"
+        :href="`steam://friends/add/${player.steamid}`"
+        style="color:var(--accent);border-color:var(--accent-dim);text-decoration:none"
+        @click="click()"
+      >{{ t('friends.addFriend') }}</a>
     </div>
 
     <p v-if="loading" style="color:var(--text-mute);padding:40px;text-align:center;font-family:var(--pixel);font-size:10px;">
@@ -117,14 +100,15 @@ onMounted(async () => {
           />
           <span
             class="dot"
-            :style="`position:absolute;right:-2px;bottom:-2px;${dotStyle(friend)}`"
+            style="position:absolute;right:-2px;bottom:-2px"
+            :style="{ color: STATUS_COLORS[getStatusKind(friend)] }"
           />
         </div>
         <div style="min-width:0">
           <div class="fname">{{ friend.personaname }}</div>
-          <div class="fstat" :style="{ color: statusColor(friend) }">
-            <span class="dot" :style="dotStyle(friend)" />
-            <span>{{ friend.gameid ? t('common.inGame') : getStatusLabel(friend.personastate) }}</span>
+          <div class="fstat" :style="{ color: STATUS_COLORS[getStatusKind(friend)] }">
+            <span class="dot" />
+            <span>{{ t(`common.${getStatusKind(friend)}`) }}</span>
           </div>
         </div>
       </div>

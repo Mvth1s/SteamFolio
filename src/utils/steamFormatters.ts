@@ -1,25 +1,34 @@
-import type { LibrarySortOption, SteamOwnedGame } from '@/types/steam'
+import type { LibrarySortOption, SteamOwnedGame, SteamPlayer } from '@/types/steam'
 
-const statusLabels: Record<number, string> = {
-  0: 'Offline',
-  1: 'Online',
-  2: 'Busy',
-  3: 'Away',
-  4: 'Snooze',
-  5: 'Looking to trade',
-  6: 'Looking to play',
+/** Le libellé est la traduction `common.<statut>`. */
+export type StatusKind = 'inGame' | 'online' | 'away' | 'offline'
+
+export const STATUS_COLORS: Record<StatusKind, string> = {
+  inGame: 'var(--accent)',
+  online: 'var(--good)',
+  away: 'var(--xp)',
+  offline: 'var(--text-mute)',
 }
 
-export function getStatusLabel(personaState: number): string {
-  return statusLabels[personaState] ?? 'Unknown'
+export function getStatusKind({ personastate, gameid }: Pick<SteamPlayer, 'personastate' | 'gameid'>): StatusKind {
+  if (gameid) return 'inGame'
+  if (personastate === 0) return 'offline'
+  if (personastate === 3 || personastate === 4) return 'away'
+  return 'online'
 }
 
-export function formatUnixDate(timestamp?: number): string {
-  if (!timestamp) {
-    return 'Unknown'
-  }
+export function formatUnixDate(timestamp: number, lang: string): string {
+  return new Date(timestamp * 1000).toLocaleDateString(lang)
+}
 
-  return new Date(timestamp * 1000).toLocaleDateString()
+export function formatLastPlayed(timestamp: number, lang: string): string {
+  const days = Math.max(0, Math.floor((Date.now() / 1000 - timestamp) / 86400))
+  const [count, unit]: [number, Intl.RelativeTimeFormatUnit] =
+    days < 7 ? [days, 'day']
+    : days < 30 ? [Math.floor(days / 7), 'week']
+    : days < 365 ? [Math.floor(days / 30), 'month']
+    : [Math.floor(days / 365), 'year']
+  return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-count, unit)
 }
 
 export function formatPlaytime(minutes: number): string {

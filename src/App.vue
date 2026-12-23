@@ -13,12 +13,14 @@ import CookieBanner from '@/components/ui/CookieBanner.vue'
 import { usePlayerSummary } from '@/composables/usePlayerSummary'
 import { useTheme, SF_THEMES } from '@/composables/useTheme'
 import { useSound } from '@/composables/useSound'
+import { useI18n } from '@/composables/useI18n'
 import { getOwnedGames } from '@/services/steamApi'
 import type { SteamOwnedGame } from '@/types/steam'
 
 const { player } = usePlayerSummary()
 const { themeKey } = useTheme()
 const { click } = useSound()
+const { lang } = useI18n()
 const route = useRoute()
 
 const sidebarCollapsed = ref(false)
@@ -157,7 +159,8 @@ function triggerKonami() {
       <main class="main">
         <Topbar @search="openPalette" />
         <div class="page">
-          <RouterView />
+          <!-- Changer de langue recharge la page : une partie des textes vient de Steam -->
+          <RouterView :key="lang" />
           <AppFooter />
         </div>
       </main>

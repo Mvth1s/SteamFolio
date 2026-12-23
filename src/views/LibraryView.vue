@@ -1,21 +1,23 @@
 <script lang="ts">
 import { reactive } from 'vue'
 // Module-level: persists across navigations so genres aren't re-fetched on back-navigation
-const genreCache = reactive(new Map<number, string[]>())
+const genreCache = reactive(new Map<string, string[]>())
 let genreLoadTimer: ReturnType<typeof setTimeout> | null = null
 let genreLoadGeneration = 0
 </script>
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { getOwnedGames, getStoreGenres } from '@/services/steamApi'
 import type { LibrarySortOption, SteamOwnedGame } from '@/types/steam'
-import { sortAndFilterGames } from '@/utils/steamFormatters'
+import { formatLastPlayed, sortAndFilterGames } from '@/utils/steamFormatters'
 import { useI18n } from '@/composables/useI18n'
 import { useSound } from '@/composables/useSound'
 import PixelIcon from '@/components/shared/PixelIcon.vue'
 
-const { t } = useI18n()
+const { t, lang } = useI18n()
+const route = useRoute()
 const { click } = useSound()
 
 const games = ref<SteamOwnedGame[]>([])
@@ -23,6 +25,9 @@ const loading = ref(true)
 const error = ref('')
 const search = ref('')
 const sort = ref<LibrarySortOption>('playtime-desc')
+
+// Jeu choisi dans la recherche globale (`?q=`)
+watch(() => route.query, ({ q }) => { search.value = typeof q === 'string' ? q : '' }, { immediate: true })
 
 const filtered = computed(() => sortAndFilterGames(games.value, search.value, sort.value))
 
@@ -54,15 +59,18 @@ function formatHours(minutes: number): string {
   return h > 0 ? `${h}h` : `${minutes}m`
 }
 
+const genreKey = (appid: number) => `${lang.value}:${appid}`
+
 async function loadGenresFor(appids: number[], generation: number) {
-  const toLoad = appids.filter(id => !genreCache.has(id))
+  const toLoad = appids.filter(id => !genreCache.has(genreKey(id)))
   const BATCH = 5
   for (let i = 0; i < toLoad.length; i += BATCH) {
     if (generation !== genreLoadGeneration) return
     await Promise.all(toLoad.slice(i, i + BATCH).map(async appid => {
-      if (!genreCache.has(appid)) {
+      const key = genreKey(appid)
+      if (!genreCache.has(key)) {
         const genres = await getStoreGenres(appid)
-        if (genres) genreCache.set(appid, genres)
+        if (genres) genreCache.set(key, genres)
       }
     }))
     if (i + BATCH < toLoad.length) await new Promise(r => setTimeout(r, 300))
@@ -76,17 +84,6 @@ watch(filtered, (games) => {
     void loadGenresFor(games.map(g => g.appid), gen)
   }, 300)
 }, { immediate: true })
-
-function formatLastPlayed(ts: number): string {
-  if (!ts) return ''
-  const days = Math.floor((Date.now() / 1000 - ts) / 86400)
-  if (days === 0) return 'Today'
-  if (days === 1) return 'Yesterday'
-  if (days < 7) return `${days}d ago`
-  if (days < 30) return `${Math.floor(days / 7)}wk ago`
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`
-  return `${Math.floor(days / 365)}y ago`
-}
 
 const SORT_OPTIONS: { value: LibrarySortOption; labelKey: string }[] = [
   { value: 'playtime-desc', labelKey: 'lib.byPlay' },
@@ -131,7 +128,7 @@ const SORT_OPTIONS: { value: LibrarySortOption; labelKey: string }[] = [
     </div>
 
     <p v-if="loading" style="color:var(--text-mute);padding:40px;text-align:center;font-family:var(--pixel);font-size:10px;">
-      Loading library…
+      {{ t('common.loading') }}
     </p>
     <p v-else-if="error" style="color:var(--bad);padding:20px;">{{ error }}</p>
 
@@ -165,11 +162,11 @@ const SORT_OPTIONS: { value: LibrarySortOption; labelKey: string }[] = [
             <div class="gmeta">
               <span class="h">{{ formatHours(game.playtime_forever) }}</span>
               <span v-if="game.playtime_forever === 0" style="color:var(--text-mute)">{{ t('lib.neverPlayed') }}</span>
-              <span v-else-if="game.rtime_last_played" style="color:var(--text-mute)">{{ formatLastPlayed(game.rtime_last_played) }}</span>
+              <span v-else-if="game.rtime_last_played" style="color:var(--text-mute)">{{ formatLastPlayed(game.rtime_last_played, lang) }}</span>
             </div>
-            <div v-if="genreCache.get(game.appid)?.length" class="gmeta" style="margin-top:4px;flex-wrap:wrap;gap:4px">
+            <div v-if="genreCache.get(genreKey(game.appid))?.length" class="gmeta" style="margin-top:4px;flex-wrap:wrap;gap:4px">
               <span
-                v-for="genre in genreCache.get(game.appid)"
+                v-for="genre in genreCache.get(genreKey(game.appid))"
                 :key="genre"
                 style="font-family:var(--pixel);font-size:7px;letter-spacing:1px;color:var(--text-mute);padding:2px 5px;border:1px solid var(--line-soft)"
               >{{ genre }}</span>

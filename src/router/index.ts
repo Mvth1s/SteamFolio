@@ -93,4 +93,10 @@ router.afterEach((to) => {
   applyPageSeo({ title: to.meta.title, description: to.meta.description, path: to.path })
 })
 
+// Après une mise en ligne, un onglet resté ouvert demande des fichiers qui n'existent plus.
+// Pas de rechargement au premier affichage (`from` sans route) : il bouclerait.
+router.onError((_error, to, from) => {
+  if (from.matched.length) location.assign(to.fullPath)
+})
+
 export default router

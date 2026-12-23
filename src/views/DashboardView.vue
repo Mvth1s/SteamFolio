@@ -7,9 +7,10 @@ import { usePlayerSummary } from '@/composables/usePlayerSummary'
 import { useI18n } from '@/composables/useI18n'
 import { useSound } from '@/composables/useSound'
 import type { SteamBadge, SteamOwnedGame, SteamRecentGame } from '@/types/steam'
+import { STATUS_COLORS } from '@/utils/steamFormatters'
 
-const { player } = usePlayerSummary()
-const { t } = useI18n()
+const { player, status } = usePlayerSummary()
+const { t, lang } = useI18n()
 const { click } = useSound()
 
 const games = ref<SteamOwnedGame[]>([])
@@ -191,7 +192,7 @@ const dlcTotal = computed(() => games.value.length + dlcEstimate.value)
 const totalBadgeXp = computed(() => badges.value.reduce((s, b) => s + b.xp, 0))
 const gameBadgeCount = computed(() => badges.value.filter(b => !!b.appid).length)
 
-const today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
+const today = new Date().toLocaleDateString(lang.value, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
 
 function gameHeaderUrl(appId: number) { return `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg` }
 function libraryUrl(appId: number) { return `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/library_600x900.jpg` }
@@ -279,7 +280,7 @@ function formatHMS(s: number) { const h = Math.floor(s / 3600), m = Math.floor((
         <div class="cp-label">{{ t('dash.lastPlayed') }}</div>
         <div class="cp-game">{{ lastPlayedGame.name }}</div>
         <div class="cp-timer">{{ formatHours(lastPlayedGame.playtime_2weeks) }}<span style="font-size:14px;color:var(--text-mute)"> · {{ t('dash.last2weeks') }}</span></div>
-        <div class="cp-foot">{{ formatHours(lastPlayedGame.playtime_forever) }} {{ t('dash.hrsTotal') }}</div>
+        <div class="cp-foot">{{ formatHours(lastPlayedGame.playtime_forever) }} {{ t('common.total') }}</div>
       </div>
     </div>
 
@@ -524,12 +525,12 @@ function formatHMS(s: number) { const h = Math.floor(s / 3600), m = Math.floor((
     <div class="spacer-lg" />
 
     <!-- Player quick glance -->
-    <div v-if="player" class="pcard" style="padding:20px;display:flex;align-items:center;gap:18px">
+    <div v-if="player && status" class="pcard" style="padding:20px;display:flex;align-items:center;gap:18px">
       <img :src="player.avatarfull" :alt="player.personaname" width="184" height="184" loading="lazy" decoding="async" style="width:64px;height:64px;border:2px solid var(--accent);flex-shrink:0" />
       <div style="flex:1;min-width:0">
         <div style="font-family:var(--pixel);font-size:11px;color:var(--text);margin-bottom:6px">{{ player.personaname }}</div>
         <div style="font-size:12px;color:var(--text-dim);display:flex;gap:14px;flex-wrap:wrap">
-          <span><span style="color:var(--good)">●</span> {{ t('common.online') }}</span>
+          <span><span :style="{ color: STATUS_COLORS[status] }">●</span> {{ t(`common.${status}`) }}</span>
           <span v-if="player.loccountrycode">{{ player.loccountrycode }}</span>
         </div>
       </div>

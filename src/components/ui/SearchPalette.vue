@@ -28,16 +28,16 @@ watch(() => props.open, (v) => {
 
 type Result = { kind: 'game'; name: string; sub: string; appid: number } | { kind: 'nav'; name: string; sub: string; to: string }
 
-const QUICK_LINKS: Result[] = [
-  { kind: 'nav', name: 'Dashboard', sub: 'Overview & stats', to: '/dashboard' },
-  { kind: 'nav', name: 'Library', sub: 'Your games collection', to: '/library' },
-  { kind: 'nav', name: 'Achievements', sub: 'Trophies & progress', to: '/achievements' },
-  { kind: 'nav', name: 'Friends', sub: 'Online friends', to: '/friends' },
-]
+const quickLinks = computed<Result[]>(() => [
+  { kind: 'nav', name: t('nav.dashboard'), sub: t('crumb.overview'), to: '/dashboard' },
+  { kind: 'nav', name: t('nav.library'), sub: t('crumb.collection'), to: '/library' },
+  { kind: 'nav', name: t('nav.achievements'), sub: t('crumb.trophies'), to: '/achievements' },
+  { kind: 'nav', name: t('nav.friends'), sub: t('crumb.social'), to: '/friends' },
+])
 
 const results = computed<Result[]>(() => {
   const query = q.value.trim().toLowerCase()
-  if (!query) return QUICK_LINKS
+  if (!query) return quickLinks.value
 
   const matched = props.games
     .filter(g => g.name.toLowerCase().includes(query))
@@ -45,11 +45,11 @@ const results = computed<Result[]>(() => {
     .map((g): Result => ({
       kind: 'game',
       name: g.name,
-      sub: `${Math.floor(g.playtime_forever / 60)}h played`,
+      sub: `${Math.floor(g.playtime_forever / 60)}h`,
       appid: g.appid,
     }))
 
-  return matched.length ? matched : QUICK_LINKS.filter(r => r.name.toLowerCase().includes(query))
+  return matched.length ? matched : quickLinks.value.filter(r => r.name.toLowerCase().includes(query))
 })
 
 watch(q, () => { sel.value = 0 })
@@ -65,7 +65,8 @@ function pick(r: Result | undefined) {
   if (!r) return
   click()
   if (r.kind === 'game') {
-    router.push({ path: '/library' })
+    // `force` : rechoisir le même jeu après avoir vidé le filtre doit le remettre
+    router.push({ path: '/library', query: { q: r.name }, force: true })
   } else {
     router.push(r.to)
   }
@@ -122,7 +123,7 @@ function pick(r: Result | undefined) {
               <div class="sf-pi-name">{{ r.name }}</div>
               <div class="sf-pi-sub">{{ r.sub }}</div>
             </div>
-            <div class="sf-pi-kind">{{ r.kind }}</div>
+            <div class="sf-pi-kind">{{ t(`search.${r.kind}`) }}</div>
           </button>
         </div>
 
