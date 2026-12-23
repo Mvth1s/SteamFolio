@@ -799,7 +799,7 @@ a { color: var(--accent); text-decoration: none; }
   font-size: 15px; color: var(--text);
 }
 .sf-palette-h input::placeholder { color: var(--text-mute); }
-.sf-palette-list { overflow-y: auto; }
+.sf-palette-list { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .sf-palette-item {
   display: grid; grid-template-columns: 50px 1fr auto;
   align-items: center; gap: 12px;
@@ -829,6 +829,16 @@ a { color: var(--accent); text-decoration: none; }
   font-size: 10px; color: var(--text-mute);
   border-top: 1px solid var(--line-soft);
 }
+
+/* Sélecteur de jeu : la palette de recherche, dépliée sous son bouton */
+.game-picker { position: relative; flex: 1; min-width: 0; max-width: 420px; }
+.game-picker .field { width: 100%; text-align: left; }
+.game-picker-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-picker .sf-palette { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: 100%; max-height: 340px; outline: none; }
+.game-picker .sf-palette-h input { min-width: 0; }
+.game-picker .sf-palette-item { cursor: var(--cursor, pointer); }
+.game-picker .sf-palette-item img { width: 44px; height: 28px; object-fit: cover; }
+.game-picker-empty { padding: 20px; text-align: center; color: var(--text-mute); font-family: var(--mono); }
 
 /* ============================================================
    SIDEBAR — retractable + mobile

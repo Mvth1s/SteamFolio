@@ -137,6 +137,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'ach.rarestLabel': 'rarest',
     'ach.rarityThreshold': 'rarity < 10%',
     'ach.noDesc': 'No description.',
+    'ach.chooseGame': 'Choose a game',
     'ach.thisGame': 'this game',
 
     // friends
@@ -330,6 +331,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'ach.rarestLabel': 'plus rare',
     'ach.rarityThreshold': 'rareté < 10%',
     'ach.noDesc': 'Pas de description.',
+    'ach.chooseGame': 'Choisir un jeu',
     'ach.thisGame': 'ce jeu',
 
     'friends.all': 'TOUS',
