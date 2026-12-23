@@ -24,7 +24,7 @@ const games = ref<SteamOwnedGame[]>([])
 const loading = ref(true)
 const error = ref('')
 const search = ref('')
-const sort = ref<LibrarySortOption>('playtime-desc')
+const sort = ref<LibrarySortOption>('recent')
 
 // Jeu choisi dans la recherche globale (`?q=`)
 watch(() => route.query, ({ q }) => { search.value = typeof q === 'string' ? q : '' }, { immediate: true })
@@ -86,10 +86,10 @@ watch(filtered, (games) => {
 }, { immediate: true })
 
 const SORT_OPTIONS: { value: LibrarySortOption; labelKey: string }[] = [
+  { value: 'recent',        labelKey: 'lib.recent' },
   { value: 'playtime-desc', labelKey: 'lib.byPlay' },
   { value: 'name-asc',      labelKey: 'lib.alpha' },
   { value: 'name-desc',     labelKey: 'Z → A' },
-  { value: 'recent',        labelKey: 'lib.recent' },
 ]
 </script>
 

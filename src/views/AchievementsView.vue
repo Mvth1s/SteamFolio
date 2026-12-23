@@ -3,11 +3,10 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { getOwnedGames, getPlayerAchievements, getAchievementRarities } from '@/services/steamApi'
 import type { SteamAchievement, SteamOwnedGame } from '@/types/steam'
 import { useI18n } from '@/composables/useI18n'
-import { useSound } from '@/composables/useSound'
+import GamePicker from '@/components/ui/GamePicker.vue'
 import PixelIcon from '@/components/shared/PixelIcon.vue'
 
 const { t, lang } = useI18n()
-const { click } = useSound()
 
 const UNLOCKED: SteamAchievement['achieved'] = 1
 
@@ -146,18 +145,7 @@ function formatUnlockDate(ts: number): string {
 
       <!-- Game selector -->
       <div class="toolbar">
-        <div class="field" style="max-width:420px">
-          <PixelIcon kind="library" :size="14" color="var(--text-mute)" />
-          <select
-            v-model.number="selectedGameId"
-            style="background:var(--bg-deep);border:none;outline:none;flex:1;color:var(--text);font:inherit;cursor:pointer;padding:2px 0"
-            @change="click()"
-          >
-            <option v-for="game in games" :key="game.appid" :value="game.appid">
-              {{ game.name }}
-            </option>
-          </select>
-        </div>
+        <GamePicker v-model="selectedGameId" :games="games" />
       </div>
 
       <p v-if="error" style="color:var(--bad);padding:12px 0;">{{ error }}</p>

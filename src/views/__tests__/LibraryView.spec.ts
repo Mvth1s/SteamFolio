@@ -4,7 +4,7 @@ import SearchPalette from '@/components/ui/SearchPalette.vue'
 import router from '@/router'
 import LibraryView from '../LibraryView.vue'
 
-const games = ['Portal', 'Hades'].map((name, i) => ({ appid: i + 1, name, playtime_forever: 60, img_icon_url: '' }))
+const games = ['Portal', 'Hades'].map((name, i) => ({ appid: i + 1, name, playtime_forever: 60, img_icon_url: '', rtime_last_played: i }))
 vi.mock('@/services/steamApi', () => ({ getOwnedGames: async () => games, getStoreGenres: async () => [] }))
 
 it('ouvre le jeu choisi dans la recherche, même deux fois de suite', async () => {
@@ -14,7 +14,7 @@ it('ouvre le jeu choisi dans la recherche, même deux fois de suite', async () =
   const palette = mount(SearchPalette, { props: { open: true, games }, global })
   await flushPromises()
   const shown = () => library.findAll('.gname').map((el) => el.text())
-  expect(shown()).toHaveLength(2)
+  expect(shown()).toEqual(['Hades', 'Portal']) // joué le plus récemment d'abord
 
   const pickPortal = async () => {
     await palette.get('input').setValue('portal')
