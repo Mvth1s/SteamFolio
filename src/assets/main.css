@@ -143,9 +143,7 @@ a { color: var(--accent); text-decoration: none; }
 .player-card .avatar { width: 38px; height: 38px; }
 .player-card .pc-name { font-family: var(--pixel); font-size: 9px; color: var(--accent); }
 .player-card .pc-status { font-size: 11px; color: var(--good); margin-top: 4px; display: flex; gap: 6px; align-items: center; }
-.dot { width: 8px; height: 8px; background: var(--good); display: inline-block; box-shadow: 2px 0 0 var(--good), -2px 0 0 var(--good), 0 2px 0 var(--good), 0 -2px 0 var(--good); }
-.dot.off { background: var(--text-mute); box-shadow: 2px 0 0 var(--text-mute), -2px 0 0 var(--text-mute), 0 2px 0 var(--text-mute), 0 -2px 0 var(--text-mute); }
-.dot.away { background: var(--xp); box-shadow: 2px 0 0 var(--xp), -2px 0 0 var(--xp), 0 2px 0 var(--xp), 0 -2px 0 var(--xp); }
+.dot { width: 8px; height: 8px; background: currentColor; display: inline-block; box-shadow: 2px 0 0, -2px 0 0, 0 2px 0, 0 -2px 0; }
 
 /* ========== main ========== */
 .main {

@@ -20,7 +20,8 @@ export default async function handler(req, res) {
   const rawAppids = Array.isArray(appids) ? appids[0] : appids
   const rawFilters = Array.isArray(filters) ? filters[0] : filters
   const rawL = Array.isArray(l) ? l[0] : l
-  const parts = [`appids=${rawAppids}`]
+  // Sans pays, Steam donne les prix de celui du serveur (en dollars).
+  const parts = [`appids=${rawAppids}`, 'cc=FR']
   if (rawFilters) parts.push(`filters=${rawFilters}`)
   if (rawL) parts.push(`l=${rawL}`)
   const targetUrl = `${STORE_API_URL}?${parts.join('&')}`

@@ -8,6 +8,7 @@ import { useI18n } from '@/composables/useI18n'
 import { useSound } from '@/composables/useSound'
 import { getSteamLevel } from '@/services/steamApi'
 import { useFriends } from '@/composables/useFriends'
+import { STATUS_COLORS } from '@/utils/steamFormatters'
 
 defineProps<{ collapsed: boolean }>()
 defineEmits<{ toggle: [] }>()
@@ -16,7 +17,7 @@ defineOptions({ name: 'SidebarNav' })
 
 const router = useRouter()
 const route = useRoute()
-const { player } = usePlayerSummary()
+const { player, status } = usePlayerSummary()
 const { t } = useI18n()
 const { hover, nav } = useSound()
 
@@ -111,9 +112,9 @@ function navigate(to: string) {
           <div v-else style="width:38px;height:38px;background:var(--bg-panel);flex-shrink:0" />
         <div style="min-width:0">
           <div class="pc-name">{{ player?.personaname ?? '…' }}</div>
-          <div class="pc-status">
+          <div v-if="status" class="pc-status" :style="{ color: STATUS_COLORS[status] }">
             <span class="dot" />
-            <span>{{ t('common.online') }}<template v-if="steamLevel !== null"> · LVL {{ steamLevel }}</template></span>
+            <span>{{ t(`common.${status}`) }}<template v-if="steamLevel !== null"> · {{ t('common.lvl') }} {{ steamLevel }}</template></span>
           </div>
         </div>
       </div>

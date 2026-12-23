@@ -39,6 +39,15 @@ describe('steam store proxy', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('asks for prices in euros', async () => {
+    const fetchMock = vi.fn(async () => Response.json({}))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await get('30')
+
+    expect(fetchMock.mock.calls[0][0]).toContain('cc=FR')
+  })
+
   it('does not keep an error response', async () => {
     const fetchMock = vi
       .fn()

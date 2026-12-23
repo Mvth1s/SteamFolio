@@ -4,12 +4,12 @@ import { getSteamLevel, getOwnedGames, getFriends, getBadges, getEconomyIconUrls
 import type { SteamBadge, SteamBadgeStats, SteamRecentGame } from '@/types/steam'
 import { usePlayerSummary } from '@/composables/usePlayerSummary'
 import { useI18n } from '@/composables/useI18n'
-import { formatUnixDate, getStatusLabel } from '@/utils/steamFormatters'
+import { formatUnixDate, STATUS_COLORS } from '@/utils/steamFormatters'
 import PixelIcon from '@/components/shared/PixelIcon.vue'
 import type { SteamOwnedGame } from '@/types/steam'
 
-const { player, loading, error } = usePlayerSummary()
-const { t } = useI18n()
+const { player, status, loading, error } = usePlayerSummary()
+const { t, lang } = useI18n()
 
 const steamLevel = ref<number | null>(null)
 const allGames = ref<SteamOwnedGame[]>([])
@@ -147,8 +147,12 @@ onMounted(async () => {
               {{ countryFlag(player.loccountrycode) }} {{ player.loccountrycode }}
             </span>
             <span style="color:var(--text-mute)">·</span>
-            <span style="font-family:var(--pixel);font-size:7px;padding:4px 7px;background:var(--good);color:#082015;letter-spacing:1px;">
-              ● {{ getStatusLabel(player.personastate).toUpperCase() }}
+            <span
+              v-if="status"
+              style="font-family:var(--pixel);font-size:7px;padding:4px 7px;color:#082015;letter-spacing:1px;"
+              :style="{ background: STATUS_COLORS[status] }"
+            >
+              ● {{ t(`common.${status}`).toUpperCase() }}
             </span>
           </div>
 
@@ -279,10 +283,10 @@ onMounted(async () => {
           <div style="padding:18px;display:flex;flex-direction:column;gap:14px;">
             <div
               v-for="([label, value]) in ([
-                [t('profile.country'), player.loccountrycode ? `${countryFlag(player.loccountrycode)} ${player.loccountrycode}` : 'Unknown'],
-                [t('profile.joined'), player.timecreated ? formatUnixDate(player.timecreated) : 'Unknown'],
-                [t('dash.last2weeks'), `${twoWeekHrs.toFixed(1)} hrs`],
-                [t('profile.genres'), uniqueGenreCount !== null ? `${uniqueGenreCount} genres` : allGames.length ? '…' : '—'],
+                [t('profile.country'), player.loccountrycode ? `${countryFlag(player.loccountrycode)} ${player.loccountrycode}` : '—'],
+                [t('profile.joined'), player.timecreated ? formatUnixDate(player.timecreated, lang) : '—'],
+                [t('dash.last2weeks'), `${twoWeekHrs.toFixed(1)} ${t('common.hrs')}`],
+                [t('profile.genres'), uniqueGenreCount !== null ? String(uniqueGenreCount) : allGames.length ? '…' : '—'],
               ] as [string, string][])"
               :key="label"
               class="spread"

@@ -71,7 +71,6 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'dash.completion': '% completion',
     'dash.nextMilestone': 'NEXT MILESTONE · 40%',
     'dash.toGo': 'to go',
-    'dash.hrsTotal': 'hrs total',
     'dash.hrsPerDay': 'h/day avg',
     'dash.global': 'global completion',
     'dash.leader': 'Leader',
@@ -122,7 +121,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     // achievements
     'ach.unlocked': 'UNLOCKED',
     'ach.rare': 'RARE (< 10%)',
-    'ach.perfect': 'PERFECT GAMES',
+    'ach.remaining': 'LEFT TO UNLOCK',
     'ach.globalRate': 'GLOBAL RATE',
     'ach.byGame': 'BY GAME',
     'ach.recentUnlocks': 'RECENT UNLOCKS',
@@ -137,7 +136,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'ach.of': 'of',
     'ach.rarestLabel': 'rarest',
     'ach.rarityThreshold': 'rarity < 10%',
-    'ach.perfectDesc': '100% completion',
+    'ach.noDesc': 'No description.',
     'ach.thisGame': 'this game',
 
     // friends
@@ -168,6 +167,8 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'search.title': 'Global Search',
     'search.placeholder': 'search games…',
     'search.recent': 'Recent',
+    'search.game': 'game',
+    'search.nav': 'page',
 
     // sound
     'sound.mute': 'Mute',
@@ -267,7 +268,6 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'dash.completion': '% complété',
     'dash.nextMilestone': 'PROCHAIN PALIER · 40%',
     'dash.toGo': 'restants',
-    'dash.hrsTotal': 'h au total',
     'dash.hrsPerDay': 'h/jour moy.',
     'dash.global': 'complétion globale',
     'dash.leader': 'Premier',
@@ -314,7 +314,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
 
     'ach.unlocked': 'DÉBLOQUÉS',
     'ach.rare': 'RARES (< 10%)',
-    'ach.perfect': 'JEUX PARFAITS',
+    'ach.remaining': 'À DÉBLOQUER',
     'ach.globalRate': 'TAUX GLOBAL',
     'ach.byGame': 'PAR JEU',
     'ach.recentUnlocks': 'DÉBLOCAGES RÉCENTS',
@@ -329,7 +329,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'ach.of': 'sur',
     'ach.rarestLabel': 'plus rare',
     'ach.rarityThreshold': 'rareté < 10%',
-    'ach.perfectDesc': 'complétion 100%',
+    'ach.noDesc': 'Pas de description.',
     'ach.thisGame': 'ce jeu',
 
     'friends.all': 'TOUS',
@@ -358,6 +358,8 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'search.title': 'Recherche globale',
     'search.placeholder': 'rechercher des jeux…',
     'search.recent': 'Récents',
+    'search.game': 'jeu',
+    'search.nav': 'page',
 
     'sound.mute': 'Couper',
     'sound.unmute': 'Activer',

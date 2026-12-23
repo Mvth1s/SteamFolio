@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { useI18n } from '@/composables/useI18n'
 import {
   getFriends,
   getFriendsSummary,
@@ -134,5 +135,11 @@ describe('getPlayerAchievements', () => {
     const url = mock.mock.calls[0]![0] as string
     expect(url).toContain('appid=440')
     expect(url).toContain('l=english')
+
+    const frenchMock = mockFetch({ playerstats: { achievements: [] } })
+    useI18n().setLang('fr')
+    await getPlayerAchievements(440)
+    useI18n().setLang('en')
+    expect(frenchMock.mock.calls[0]![0]).toContain('l=french')
   })
 })

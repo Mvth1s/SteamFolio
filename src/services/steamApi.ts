@@ -1,6 +1,10 @@
+import { useI18n } from '@/composables/useI18n'
 import type { SteamAchievement, SteamBadgeStats, SteamFriend, SteamOwnedGame, SteamPlayer, SteamRecentGame, SteamWishlistItem, StoreGameDetails } from '@/types/steam'
 
 const steamId = import.meta.env.VITE_STEAM_ID
+
+const { lang } = useI18n()
+const steamLang = () => (lang.value === 'fr' ? 'french' : 'english')
 
 function getConfigValue(value: string | undefined, label: string): string {
   if (!value) {
@@ -106,6 +110,7 @@ export async function getStoreDetail(appId: number): Promise<StoreGameDetails | 
   const params = new URLSearchParams({
     appids: String(appId),
     filters: 'basic,price_overview,developers,publishers,release_date',
+    l: steamLang(),
   })
   const url = `/api/store?${params}`
   const backoffs = [10000, 20000, 40000]
@@ -160,7 +165,7 @@ export async function getBadges(): Promise<SteamBadgeStats> {
 /** `null` si Steam n'a pas répondu : à ne pas retenir comme « aucun genre ». */
 export async function getStoreGenres(appId: number): Promise<string[] | null> {
   try {
-    const params = new URLSearchParams({ appids: String(appId), filters: 'genres', l: 'english' })
+    const params = new URLSearchParams({ appids: String(appId), filters: 'genres', l: steamLang() })
     const res = await fetch(`/api/store?${params}`)
     if (!res.ok) return null
     const data = (await res.json()) as Record<string, { success: boolean; data?: { genres?: { id: string; description: string }[] } }>
@@ -229,7 +234,7 @@ export async function getPlayerAchievements(appId: number): Promise<SteamAchieve
     steamid: id,
     steamEndpoint: 'ISteamUserStats/GetPlayerAchievements/v1/',
     appid: String(appId),
-    l: 'english',
+    l: steamLang(),
   })
   const response = await fetch(`/api/steam?${queryParams.toString()}`)
 

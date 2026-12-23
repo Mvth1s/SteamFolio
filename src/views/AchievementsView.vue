@@ -6,7 +6,7 @@ import { useI18n } from '@/composables/useI18n'
 import { useSound } from '@/composables/useSound'
 import PixelIcon from '@/components/shared/PixelIcon.vue'
 
-const { t } = useI18n()
+const { t, lang } = useI18n()
 const { click } = useSound()
 
 const UNLOCKED: SteamAchievement['achieved'] = 1
@@ -21,7 +21,6 @@ const error = ref('')
 
 const unlocked = computed(() => achievements.value.filter(a => a.achieved === UNLOCKED))
 const rare = computed(() => unlocked.value.filter(a => (rarities.value[a.apiname] ?? 100) < 10))
-const perfect = computed(() => (unlocked.value.length === achievements.value.length && achievements.value.length > 0) ? 1 : 0)
 const completion = computed(() => achievements.value.length ? Math.round((unlocked.value.length / achievements.value.length) * 100) : 0)
 const recentUnlocks = computed(() =>
   [...unlocked.value].sort((a, b) => (b.unlocktime ?? 0) - (a.unlocktime ?? 0)).slice(0, 5)
@@ -88,7 +87,7 @@ function libraryUrl(appId: number) {
 
 function formatUnlockDate(ts: number): string {
   if (!ts) return '?'
-  return new Date(ts * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(ts * 1000).toLocaleDateString(lang.value, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 </script>
 
@@ -131,9 +130,9 @@ function formatUnlockDate(ts: number): string {
         </div>
         <div class="pcard stat">
           <div class="stat-icon"><PixelIcon kind="fire" :size="22" color="var(--xp)" /></div>
-          <div class="stat-label">{{ t('ach.perfect') }}</div>
-          <div class="stat-value" style="color:var(--xp)">{{ perfect }}</div>
-          <div class="stat-foot"><span class="muted">{{ t('ach.perfectDesc') }}</span></div>
+          <div class="stat-label">{{ t('ach.remaining') }}</div>
+          <div class="stat-value" style="color:var(--xp)">{{ achievements.length - unlocked.length }}</div>
+          <div class="stat-foot"><span class="muted">{{ t('ach.thisGame') }}</span></div>
         </div>
         <div class="pcard stat">
           <div class="stat-icon"><PixelIcon kind="chart" :size="22" color="var(--good)" /></div>
@@ -176,7 +175,7 @@ function formatUnlockDate(ts: number): string {
         </div>
         <div>
           <div class="agname">{{ selectedGame.name }}</div>
-          <div class="ameta">{{ unlocked.length }} of {{ achievements.length }} {{ t('ach.unlockedSuffix') }}</div>
+          <div class="ameta">{{ unlocked.length }} {{ t('ach.of') }} {{ achievements.length }} {{ t('ach.unlockedSuffix') }}</div>
           <div style="margin-top:10px">
             <div class="pbar" :class="pbarVariant"><i :style="{ width: `${completion}%` }" /></div>
           </div>
@@ -232,7 +231,7 @@ function formatUnlockDate(ts: number): string {
                 <div class="ftitle" :style="{ color: ach.achieved === 1 ? 'var(--text)' : 'var(--text-mute)' }">
                   {{ ach.name ?? ach.apiname }}
                 </div>
-                <div class="fmeta">{{ ach.description ?? 'No description.' }}</div>
+                <div class="fmeta">{{ ach.description ?? t('ach.noDesc') }}</div>
               </div>
               <div class="dur" :style="{ color: ach.achieved === 1 ? 'var(--xp)' : 'var(--text-mute)' }">
                 <template v-if="rarities[ach.apiname] !== undefined">

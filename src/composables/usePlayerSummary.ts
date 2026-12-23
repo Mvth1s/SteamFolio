@@ -1,8 +1,10 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { getPlayerSummary } from '@/services/steamApi'
 import type { SteamPlayer } from '@/types/steam'
+import { getStatusKind } from '@/utils/steamFormatters'
 
 const player = ref<SteamPlayer | null>(null)
+const status = computed(() => player.value && getStatusKind(player.value))
 const loading = ref(true)
 const error = ref('')
 
@@ -13,5 +15,5 @@ const fetchPromise = getPlayerSummary()
   .finally(() => { loading.value = false })
 
 export function usePlayerSummary() {
-  return { player, loading, error, fetchPromise }
+  return { player, status, loading, error, fetchPromise }
 }
