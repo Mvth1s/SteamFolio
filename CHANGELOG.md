@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/Mvth1s/SteamFolio/compare/v1.5.4...v1.6.0) (2026-12-23)
+
+
+### Features
+
+* ajoute un sélecteur de jeu avec recherche et trie la bibliothèque par récents ([#41](https://github.com/Mvth1s/SteamFolio/issues/41)) ([adaaad3](https://github.com/Mvth1s/SteamFolio/commit/adaaad383f3b017f02da6c91ca4f725c8e16fe84))
+
 ## [1.5.4](https://github.com/Mvth1s/SteamFolio/compare/v1.5.3...v1.5.4) (2026-12-23)
 
 
