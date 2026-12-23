@@ -1,3 +1,10 @@
+## [1.5.4](https://github.com/Mvth1s/SteamFolio/compare/v1.5.3...v1.5.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* affiche le vrai statut, traduit les données Steam et corrige la recherche ([#40](https://github.com/Mvth1s/SteamFolio/issues/40)) ([18bde8f](https://github.com/Mvth1s/SteamFolio/commit/18bde8f0781cb970be0cebbb874fa943503dd63f)), closes [#32](https://github.com/Mvth1s/SteamFolio/issues/32)
+
 ## [1.5.3](https://github.com/Mvth1s/SteamFolio/compare/v1.5.2...v1.5.3) (2026-12-23)
 
 
