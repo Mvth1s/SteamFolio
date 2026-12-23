@@ -801,21 +801,6 @@ a { color: var(--accent); text-decoration: none; }
   font-size: 15px; color: var(--text);
 }
 .sf-palette-h input::placeholder { color: var(--text-mute); }
-.sf-palette-sub {
-  padding: 10px 16px;
-  font-size: 11px;
-  color: var(--text-mute);
-  border-bottom: 1px solid var(--line-soft);
-  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-}
-.sf-pill {
-  font-family: var(--pixel); font-size: 7px;
-  padding: 4px 7px;
-  border: 1px solid var(--line-soft);
-  color: var(--text-dim);
-  letter-spacing: 1px;
-}
-.sf-pill:hover { color: var(--accent); border-color: var(--accent-dim); }
 .sf-palette-list { overflow-y: auto; }
 .sf-palette-item {
   display: grid; grid-template-columns: 50px 1fr auto;

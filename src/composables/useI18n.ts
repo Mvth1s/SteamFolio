@@ -1,4 +1,4 @@
-import { ref, readonly } from 'vue'
+import { ref, readonly, watchEffect } from 'vue'
 import type { LangKey } from '@/types/design'
 
 const SF_I18N: Record<LangKey, Record<string, string>> = {
@@ -28,7 +28,6 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'common.away': 'Away',
     'common.inGame': 'In-Game',
     'common.lvl': 'LVL',
-    'common.synced': '◆ SYNCED 2 MIN AGO ◆',
     'common.beta': 'v0.4 · beta',
     'common.clear': 'clear',
     'common.add': 'ADD',
@@ -39,6 +38,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'common.played': 'played',
     'common.total': 'total',
     'common.loading': 'Loading…',
+    'common.noData': 'No data',
     'common.neverPlayed': 'never played',
     'common.hours': 'Hours',
     'common.hrs': 'hrs',
@@ -104,8 +104,6 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'profile.quickFacts': 'QUICK FACTS',
     'profile.country': 'Country',
     'profile.joined': 'Joined',
-    'profile.avgSession': 'Avg session',
-    'profile.bestWeek': 'Best week',
     'profile.genres': 'Genres played',
     'profile.steamProfile': 'STEAM PROFILE ↗',
     'profile.addFriend': '+ ADD FRIEND',
@@ -123,7 +121,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
 
     // achievements
     'ach.unlocked': 'UNLOCKED',
-    'ach.rare': 'RARE (< 5%)',
+    'ach.rare': 'RARE (< 10%)',
     'ach.perfect': 'PERFECT GAMES',
     'ach.globalRate': 'GLOBAL RATE',
     'ach.byGame': 'BY GAME',
@@ -168,9 +166,8 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
 
     // search palette
     'search.title': 'Global Search',
-    'search.placeholder': 'search games, genres, studios…',
+    'search.placeholder': 'search games…',
     'search.recent': 'Recent',
-    'search.suggestions': 'Try',
 
     // sound
     'sound.mute': 'Mute',
@@ -228,7 +225,6 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'common.away': 'Absent',
     'common.inGame': 'En jeu',
     'common.lvl': 'NIV',
-    'common.synced': '◆ SYNC IL Y A 2 MIN ◆',
     'common.beta': 'v0.4 · bêta',
     'common.clear': 'effacer',
     'common.add': 'AJOUTER',
@@ -239,6 +235,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'common.played': 'joués',
     'common.total': 'au total',
     'common.loading': 'Chargement…',
+    'common.noData': 'Aucune donnée',
     'common.neverPlayed': 'jamais joué',
     'common.hours': 'Heures',
     'common.hrs': 'h',
@@ -301,8 +298,6 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'profile.quickFacts': 'EN BREF',
     'profile.country': 'Pays',
     'profile.joined': 'Inscrit',
-    'profile.avgSession': 'Session moy.',
-    'profile.bestWeek': 'Meilleure semaine',
     'profile.genres': 'Genres joués',
     'profile.steamProfile': 'PROFIL STEAM ↗',
     'profile.addFriend': '+ AJOUTER UN AMI',
@@ -318,7 +313,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'lib.neverPlayed': 'jamais joué',
 
     'ach.unlocked': 'DÉBLOQUÉS',
-    'ach.rare': 'RARES (< 5%)',
+    'ach.rare': 'RARES (< 10%)',
     'ach.perfect': 'JEUX PARFAITS',
     'ach.globalRate': 'TAUX GLOBAL',
     'ach.byGame': 'PAR JEU',
@@ -361,9 +356,8 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
     'wishlist.noPrice': 'Prix indisponible',
 
     'search.title': 'Recherche globale',
-    'search.placeholder': 'rechercher jeux, genres, studios…',
+    'search.placeholder': 'rechercher des jeux…',
     'search.recent': 'Récents',
-    'search.suggestions': 'Essayez',
 
     'sound.mute': 'Couper',
     'sound.unmute': 'Activer',
@@ -396,6 +390,7 @@ const SF_I18N: Record<LangKey, Record<string, string>> = {
 }
 
 const lang = ref<LangKey>((localStorage.getItem('sf-lang') as LangKey) ?? 'en')
+watchEffect(() => { document.documentElement.lang = lang.value })
 
 export function useI18n() {
   function setLang(l: LangKey) {

@@ -61,9 +61,8 @@ async function loadGenresFor(appids: number[], generation: number) {
     if (generation !== genreLoadGeneration) return
     await Promise.all(toLoad.slice(i, i + BATCH).map(async appid => {
       if (!genreCache.has(appid)) {
-        try {
-          genreCache.set(appid, await getStoreGenres(appid))
-        } catch { genreCache.set(appid, []) }
+        const genres = await getStoreGenres(appid)
+        if (genres) genreCache.set(appid, genres)
       }
     }))
     if (i + BATCH < toLoad.length) await new Promise(r => setTimeout(r, 300))

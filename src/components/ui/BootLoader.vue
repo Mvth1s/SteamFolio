@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useTheme, SF_THEMES } from '@/composables/useTheme'
 import { useI18n } from '@/composables/useI18n'
 
@@ -9,15 +9,19 @@ defineOptions({ name: 'BootLoader' })
 const { themeKey } = useTheme()
 const { lang } = useI18n()
 
-const DURATION = 5000
+const DURATION = 1000
 const progress = ref(0)
 const shownLines = ref(0)
+let raf = 0
+
+function finish() { emit('done') }
 
 onMounted(() => {
+  window.addEventListener('keydown', finish)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish()
   const theme = SF_THEMES[themeKey.value] ?? SF_THEMES.pixel
   const lines = theme.bootLines
   const start = Date.now()
-  let raf = 0
 
   function tick() {
     const t = Math.min(1, (Date.now() - start) / DURATION)
@@ -26,16 +30,20 @@ onMounted(() => {
     if (t < 1) {
       raf = requestAnimationFrame(tick)
     } else {
-      setTimeout(() => emit('done'), 300)
+      setTimeout(finish, 300)
     }
   }
   raf = requestAnimationFrame(tick)
-  return () => cancelAnimationFrame(raf)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', finish)
+  cancelAnimationFrame(raf)
 })
 </script>
 
 <template>
-  <div class="sf-boot" :data-theme="themeKey">
+  <div class="sf-boot" :data-theme="themeKey" @click="finish">
     <div class="sf-boot-inner">
       <div class="sf-boot-mark">
         <div style="width:64px;height:64px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--pixel);font-size:16px;color:var(--bg-deep);letter-spacing:1px;">

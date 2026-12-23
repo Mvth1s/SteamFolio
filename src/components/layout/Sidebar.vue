@@ -117,9 +117,6 @@ function navigate(to: string) {
           </div>
         </div>
       </div>
-      <div style="font-family:var(--pixel);font-size:6px;color:var(--text-mute);letter-spacing:1px;text-align:center;padding:4px;">
-        {{ t('common.synced') }}
-      </div>
     </div>
   </aside>
 </template>

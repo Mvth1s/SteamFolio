@@ -157,15 +157,16 @@ export async function getBadges(): Promise<SteamBadgeStats> {
   }
 }
 
-export async function getStoreGenres(appId: number): Promise<string[]> {
+/** `null` si Steam n'a pas répondu : à ne pas retenir comme « aucun genre ». */
+export async function getStoreGenres(appId: number): Promise<string[] | null> {
   try {
     const params = new URLSearchParams({ appids: String(appId), filters: 'genres', l: 'english' })
     const res = await fetch(`/api/store?${params}`)
-    if (!res.ok) return []
+    if (!res.ok) return null
     const data = (await res.json()) as Record<string, { success: boolean; data?: { genres?: { id: string; description: string }[] } }>
     return data[String(appId)]?.data?.genres?.map(g => g.description) ?? []
   } catch {
-    return []
+    return null
   }
 }
 
